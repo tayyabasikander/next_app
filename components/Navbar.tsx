@@ -6,22 +6,24 @@ import { useSession, signIn, signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 const Navbar = () => {
   const { data: session } = useSession();
 
   return (
-    <header className="px-5 py3 bg-white shadow-sm ">
-      <nav className="flex justify-between items-center">
+    <header className="px-5 py3 bg-white shadow-sm">
+      <nav className="flex justify-between items-center py-2">
         <link href={"/"} />
-
-        <Image
-          loading="eager"
-          src="/logo.png"
-          alt="logo"
-          width={144}
-          height={130}
-        />
+        <div className="h-[40]">
+          <Image
+            loading="eager"
+            src="/logo.png"
+            alt="logo"
+            width={144}
+            height={130}
+          />
+        </div>
         <div className="flex items-center gap-5 text-black">
           {session && session?.user ? (
             <>
@@ -40,7 +42,14 @@ const Navbar = () => {
               </button>
 
               <Link href={`/user/${session?.id}`}>
-                <span>{session?.user?.name}</span>
+                <Avatar className="size-10">
+                  <AvatarImage
+                    src={session?.user?.image || " "}
+                    alt={session?.user?.name || ""}
+                  />
+                  <AvatarFallback>AV</AvatarFallback>
+                </Avatar>
+                {/* <span>{session?.user?.name}</span> */}
               </Link>
             </>
           ) : (

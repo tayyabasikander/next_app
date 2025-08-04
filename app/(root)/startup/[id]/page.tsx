@@ -1,6 +1,9 @@
 import { formatDate } from "@/lib/utils";
 import { client } from "@/sanity/lib/client";
-import { STARTUPS_BY_ID_QUERY } from "@/sanity/lib/queries";
+import {
+  PLAYLIST_BY_SLUG_QUERY,
+  STARTUPS_BY_ID_QUERY,
+} from "@/sanity/lib/queries";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -11,12 +14,22 @@ import markdownit from "markdown-it";
 import { Skeleton } from "@/components/ui/skeleton";
 import View from "@/components/View";
 import { useSession } from "next-auth/react";
+import StartupCard, { StartupCardType } from "@/components/StartupCard";
 export const enperimental_ppr = true;
 const md = markdownit();
 const page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const id = (await params).id;
+  const [post, { select: editorPosts }] = await Promise.all([
+    client.fetch(STARTUPS_BY_ID_QUERY, { id }),
+    client.fetch(PLAYLIST_BY_SLUG_QUERY, {
+      slug: "editor-picks-posts",
+    }),
+  ]);
+  // const post = await client.fetch(STARTUPS_BY_ID_QUERY, { id });
+  // const { select: editorPosts } = await client.fetch(PLAYLIST_BY_SLUG_QUERY, {
+  //   slug: "editor-picks-posts",
+  // });
 
-  const post = await client.fetch(STARTUPS_BY_ID_QUERY, { id });
   if (!post) return notFound();
   const parsedContent = md.render(post.pitch || "");
 
@@ -40,7 +53,7 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
               className="flex gap-2 items-center mb-3"
             >
               <Image
-                src={post?.author?.image}
+                src={post?.author?.image || ""}
                 alt="avatar"
                 width={64}
                 height={64}
@@ -67,11 +80,22 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
         </div>
         <hr className="divider" />
         {/* TODO: EDITOR SELECTED STARTUPS */}
+        {editorPosts?.length > 0 ? (
+          <div className="max-w-4xl mx-auto">
+            <p className="text-30-semibold">Editor picks</p>
+            <ul className="mt-7 card_grid-sm">
+              {editorPosts?.map((post: StartupCardType, i: number) => (
+                <StartupCard post={post} key={i} />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* < */}
+        <Suspense fallback={<Skeleton className="view_skeleton" />}>
+          <View id={id} />
+        </Suspense>
       </section>
-      {/* < */}
-      <Suspense fallback={<Skeleton className="view_skeleton" />}>
-        <View id={id} />
-      </Suspense>
     </>
   );
 };
